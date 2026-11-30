@@ -1,5 +1,5 @@
-outputs/
-runs/
+/outputs/
+/runs/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -9,10 +9,10 @@ __pycache__/
 config/*.local.json
 
 # Large datasets, archives, checkpoints, and logs
-1/
-1.rar
-datasets/
-data/
+/1/
+/1.rar
+/datasets/
+/data/
 *.rar
 *.zip
 *.tar
@@ -27,9 +27,9 @@ data/
 Thumbs.db
 
 # Historical / Agent-generated Markdown notes & diagram drafts
-walkthrough.md
-figures/
-docs/
+/walkthrough.md
+/figures/
+/docs/
 BENCHMARK_RESULTS*.md
 *_review.md
 *-review.md
