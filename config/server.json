@@ -1,0 +1,10 @@
+{
+  "train": {
+    "points_per_step": 16384,
+    "validation_points": 8192,
+    "inference_points": 16384,
+    "epochs": 100,
+    "min_free_cuda_gib": 4.0,
+    "preload_cases": false
+  }
+}

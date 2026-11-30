@@ -1,0 +1,67 @@
+{
+  "model": {
+    "n_hidden": 164,
+    "n_layers": 4,
+    "n_head": 8,
+    "mlp_ratio": 2,
+    "slice_num": 16
+  },
+  "train": {
+    "epochs": 120,
+    "lr": 0.001,
+    "points_per_step": 131072,
+    "grad_accum_steps": 1,
+    "validation_points": 262144,
+    "eval_points": 0,
+    "inference_points": 131072,
+    "inference_context_points": 2048,
+    "gradient_clip": 1.0,
+    "min_free_cuda_gib": 12.0,
+    "amp": true,
+    "seed": 20261130,
+    "val_every": 10,
+    "preload_cases": false,
+    "preload_max_gib": 0.0
+  },
+  "deeponet": {
+    "trunk_type": "afno3d",
+    "width": 128,
+    "rank": 64,
+    "local_k": 8,
+    "distance_scale_m": 500.0,
+    "history_limit": 60,
+    "age_scale_s": 300.0,
+    "trunk_layers": 4,
+    "trunk_heads": 8,
+    "trunk_slices": 32,
+    "trunk_grid_size": [32, 32, 16],
+    "trunk_modes": [8, 8, 4],
+    "trunk_afno_blocks": 8,
+    "trunk_coord_bound": 3.0,
+    "trunk_vertical_coord": "sdf",
+    "trunk_sparsity_threshold": 0.01,
+    "trunk_context_points": 32768,
+    "geometry_cache_mode": "on_the_fly",
+    "epochs": 120,
+    "lr": 0.001,
+    "lr_schedule": "cosine",
+    "warmup_epochs": 5,
+    "min_lr_ratio": 0.01,
+    "weight_decay": 0.01,
+    "grad_accum_steps": 1,
+    "amp": false,
+    "train_logs_per_case": 8,
+    "eval_histories": [0, 6, 12, 30, 60]
+  },
+  "sparse": {
+    "with_distance": true,
+    "distance_scale_m": 500.0,
+    "track_count_range": [1, 4],
+    "track_samples_range": [20, 300],
+    "track_agl_range_m": [30, 200],
+    "noise_std_m_s": 0.3
+  },
+  "ppo": {
+    "case_cache_size": 2
+  }
+}

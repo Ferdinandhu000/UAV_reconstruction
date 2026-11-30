@@ -1,0 +1,19 @@
+{
+  "model": {"n_hidden": 24, "n_layers": 1, "n_head": 4, "slice_num": 4},
+  "train": {
+    "epochs": 1, "points_per_step": 256, "validation_points": 256,
+    "val_every": 1, "preload_cases": false,
+    "inference_points": 4096, "inference_context_points": 256
+  },
+  "deeponet": {"width": 16, "rank": 4, "epochs": 1, "trunk_context_points": 512,
+                "trunk_grid_size": [8, 8, 4], "trunk_modes": [3, 3, 3],
+                "train_logs_per_case": 1, "eval_histories": [0, 6]},
+  "ppo": {
+    "short_steps": 16, "long_steps": 16, "adapt_steps": 16, "n_steps": 16,
+    "batch_size": 8, "n_epochs": 1, "policy_width": 32, "selection_checks": 1,
+    "train_missions": 1, "validation_missions": 1, "test_missions": 1,
+    "short_distances_m": [60, 120]
+  },
+  "mission": {"min_distance_m": 150, "max_distance_m": 300, "border_m": 120},
+  "uav": {"max_duration_s": 15}
+}

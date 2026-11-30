@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uav-reconstruction"
+version = "0.1.0"
+description = "Mountain wind prediction, energy-aware UAV planning and causal sparse assimilation"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "scipy>=1.10", "torch>=2.3,<3", "timm>=1.0", "einops>=0.7", "casadi>=3.6", "matplotlib>=3.7", "gymnasium==1.2.0", "stable-baselines3==2.7.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["uavrec*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["cuda: optional CUDA forward tests (requires available free GPU memory)"]
+
+[tool.setuptools.package-data]
+"uavrec.geowind2plan" = ["LICENSE"]

@@ -1,0 +1,4 @@
+{
+  "planner": {"rrt_initializations": 2, "resample_m": 100, "ipopt_max_iter": 600},
+  "mission": {"min_distance_m": 1000, "max_distance_m": 1600}
+}

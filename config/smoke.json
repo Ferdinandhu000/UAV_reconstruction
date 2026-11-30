@@ -1,0 +1,8 @@
+{
+  "splits": {
+    "train": {"chatou-1": [22.5]},
+    "validation": {"chatou-1": [337.5]}
+  },
+  "train": {"epochs": 1, "points_per_step": 256, "validation_points": 256, "val_every": 1},
+  "model": {"n_hidden": 32, "n_layers": 1, "n_head": 4, "slice_num": 4}
+}

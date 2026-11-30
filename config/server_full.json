@@ -1,0 +1,61 @@
+{
+  "train": {
+    "epochs": 120,
+    "points_per_step": 65536,
+    "validation_points": 0,
+    "inference_points": 0,
+    "inference_context_points": 2048,
+    "min_free_cuda_gib": 8.0,
+    "preload_cases": "auto",
+    "preload_max_gib": 32.0
+  },
+  "deeponet": {
+    "width": 128,
+    "rank": 48,
+    "trunk_context_points": 16384,
+    "epochs": 100,
+    "train_logs_per_case": 6
+  },
+  "ppo": {
+    "enhanced": true,
+    "safety_shield": true,
+    "far_probe_offsets_m": [180.0, 360.0, 120.0],
+    "short_steps": 200000,
+    "long_steps": 500000,
+    "adapt_steps": 250000,
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "policy_width": 256,
+    "ent_coef": 0.005,
+    "adapt_ent_coef": 0.001,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "target_kl": 0.03,
+    "reward_progress": 10.0,
+    "reward_energy": 3.0,
+    "reward_time": 0.8,
+    "reward_safety_margin": 0.5,
+    "reward_smoothness": 0.03,
+    "reward_arrival": 5.0,
+    "reward_failure": 6.0,
+    "selection_checks": 6,
+    "train_missions": 6,
+    "validation_missions": 4,
+    "test_missions": 8,
+    "case_cache_size": 12
+  },
+  "uav": {
+    "max_airspeed_m_s": 25.0
+  },
+  "planner": {
+    "voxel_dx_m": 80.0,
+    "voxel_dz_m": 25.0,
+    "rrtstar_samples": 3000,
+    "rrtstar_online_samples": 1500,
+    "u3d_mpc_horizon": 8,
+    "u3d_mpc_candidates": 32,
+    "risk_mpc_scenarios": 16,
+    "robust_rho_m_s": 1.5
+  }
+}

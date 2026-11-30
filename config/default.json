@@ -1,0 +1,229 @@
+{
+  "paths": {
+    "data_root": "../3D-Wind-Field-Prediction-Terrain/demo_dataset",
+    "outputs": "outputs"
+  },
+  "splits": {
+    "train": {
+      "chatou-1": [
+        22.5,
+        45.0,
+        67.5,
+        112.5,
+        135.0,
+        157.5,
+        202.5,
+        225.0,
+        247.5,
+        292.5,
+        315.0
+      ]
+    },
+    "validation": {
+      "chatou-1": [
+        337.5
+      ]
+    },
+    "test_direction": {
+      "chatou-1": [
+        0.0,
+        90.0,
+        180.0,
+        270.0
+      ]
+    },
+    "test_terrain": {
+      "chenzhou-1": [
+        0.0,
+        22.5,
+        45.0,
+        67.5,
+        90.0,
+        112.5,
+        135.0,
+        157.5,
+        180.0,
+        202.5,
+        225.0,
+        247.5,
+        270.0,
+        292.5,
+        315.0,
+        337.5
+      ]
+    }
+  },
+  "model": {
+    "n_hidden": 164,
+    "n_layers": 4,
+    "n_head": 8,
+    "mlp_ratio": 2,
+    "slice_num": 16
+  },
+  "train": {
+    "epochs": 100,
+    "lr": 0.001,
+    "points_per_step": 60000,
+    "validation_points": 0,
+    "inference_points": 0,
+    "inference_context_points": 1024,
+    "gradient_clip": 1.0,
+    "min_free_cuda_gib": 6.0,
+    "amp": true,
+    "seed": 20261025,
+    "val_every": 10,
+    "preload_cases": "auto",
+    "preload_max_gib": 16.0
+  },
+  "sparse": {
+    "with_distance": true,
+    "distance_scale_m": 500.0,
+    "track_count_range": [
+      1,
+      4
+    ],
+    "track_samples_range": [
+      20,
+      300
+    ],
+    "track_agl_range_m": [
+      30,
+      200
+    ],
+    "noise_std_m_s": 0.3
+  },
+  "dataset": {
+    "reference_speed_m_s": 10.0
+  },
+  "deeponet": {
+    "trunk_type": "mlp",
+    "trunk_context_points": 8192,
+    "width": 96,
+    "rank": 32,
+    "local_k": 8,
+    "distance_scale_m": 500.0,
+    "history_limit": 60,
+    "age_scale_s": 300.0,
+    "epochs": 80,
+    "lr": 0.001,
+    "train_logs_per_case": 4,
+    "eval_histories": [0, 6, 12, 30, 60]
+  },
+  "ppo": {
+    "enhanced": true,
+    "safety_shield": true,
+    "far_probe_offsets_m": [180.0, 360.0, 120.0],
+    "short_steps": 150000,
+    "long_steps": 450000,
+    "adapt_steps": 200000,
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "learning_rate": 0.0003,
+    "adapt_learning_rate": 0.0001,
+    "gamma": 0.995,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.005,
+    "adapt_ent_coef": 0.001,
+    "target_kl": 0.03,
+    "policy_width": 256,
+    "selection_checks": 5,
+    "train_missions": 4,
+    "validation_missions": 4,
+    "test_missions": 8,
+    "short_distances_m": [250.0, 600.0],
+    "case_cache_size": 8,
+    "control_dt_s": 2.0,
+    "check_dt_s": 0.5,
+    "goal_radius_m": 25.0,
+    "max_groundspeed_m_s": 12.0,
+    "goal_scale_m": 1000.0,
+    "agl_scale_m": 100.0,
+    "wind_scale_m_s": 10.0,
+    "probe_offsets_m": [60.0, 40.0, 25.0],
+    "reference_power_w": 500.0,
+    "reward_progress": 10.0,
+    "reward_energy": 3.0,
+    "reward_time": 0.8,
+    "reward_safety_margin": 0.5,
+    "reward_smoothness": 0.03,
+    "reward_arrival": 5.0,
+    "reward_failure": 6.0
+  },
+  "grid": {
+    "spacing_m": [
+      25.0,
+      10.0,
+      25.0
+    ],
+    "margin_m": 400.0,
+    "top_above_max_ground_m": 300.0,
+    "idw_k": 8,
+    "wind_interpolation": "linear",
+    "max_neighbor_distance_m": 300.0,
+    "visibility_samples": 3,
+    "max_grid_points": 2000000
+  },
+  "uav": {
+    "max_airspeed_m_s": 25.0,
+    "max_acceleration_m_s2": 3.0,
+    "max_thrust_N": 100.0,
+    "initial_time_step_s": 2.0,
+    "max_duration_s": 1800.0
+  },
+  "constraints": {
+    "clearance_m": 20.0,
+    "agl_min_m": 30.0,
+    "agl_max_m": 200.0,
+    "asl_min_m": null
+  },
+  "mission": {
+    "wind_speed_m_s": 6.0,
+    "start_agl_m": 60.0,
+    "min_distance_m": 2000.0,
+    "max_distance_m": 3500.0,
+    "border_m": 300.0
+  },
+  "planner": {
+    "cruise_speed_m_s": 10.0,
+    "voxel_dx_m": 100.0,
+    "voxel_dz_m": 30.0,
+    "dijkstra_pad_m": 2000.0,
+    "rrtstar_samples": 1500,
+    "rrtstar_online_samples": 900,
+    "rrtstar_step_m": 120.0,
+    "u3d_mpc_horizon": 5,
+    "u3d_mpc_candidates": 24,
+    "u3d_mpc_step_m": 45.0,
+    "risk_mpc_scenarios": 8,
+    "risk_mpc_alpha": 0.9,
+    "risk_mpc_sigma_w": 1.2,
+    "risk_mpc_ell": 3.0,
+    "robust_rho_m_s": 1.5,
+    "graph_max_expansions": 2000000,
+    "control_knots": 25,
+    "ilqr_max_iter": 35,
+    "barrier_weight": 250.0,
+    "mpc_horizon": 10,
+    "mpc_max_iter": 12,
+    "rrt_initializations": 3,
+    "rrt_step_m": 120.0,
+    "rrt_min_step_m": 40.0,
+    "rrt_max_iters": 4000,
+    "resample_m": 80.0,
+    "segment_samples": 4,
+    "ipopt_max_iter": 300,
+    "corridor_width": null,
+    "constraint_tolerance": 0.01,
+    "validation_step_m": 5.0,
+    "safety_margin_m": 1.0
+  },
+  "online": {
+    "replan_every_s": 30.0,
+    "measure_every_s": 5.0,
+    "measurement_noise_m_s": 0.3,
+    "max_replans": 30,
+    "ipopt_max_iter": 150
+  }
+}
