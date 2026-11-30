@@ -167,7 +167,7 @@ def train_operator(cfg, pool, groups, logs, mode, out, resume=None):
     sched = _build_operator_scheduler(opt, settings, epochs, steps_per_epoch)
     dev_str = str(pool.device)
     use_amp = bool(settings.get("amp", False)) and dev_str.startswith("cuda")
-    amp_dtype = autocast_dtype(dev_str) if use_amp else torch.float16
+    amp_dtype = autocast_dtype(dev_str)
     scaler_enabled = use_amp and amp_dtype == torch.float16
     if hasattr(torch.amp, "GradScaler"):
         scaler = torch.amp.GradScaler("cuda", enabled=scaler_enabled)

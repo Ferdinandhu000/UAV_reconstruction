@@ -27,7 +27,8 @@ def autocast_dtype(device):
         with torch.cuda.device(device):
             if torch.cuda.is_bf16_supported():
                 return torch.bfloat16
-    return torch.float16
+        return torch.float16
+    return torch.bfloat16
 
 
 def sparse_channels(cfg):
@@ -149,7 +150,7 @@ def select_device(request="auto", min_free_gib=1.0):
         if request != "auto":
             raise RuntimeError("CUDA requested but unavailable")
         return "cpu"
-    target = "cuda:0" if request == "auto" else request
+    target = "cuda:0" if request in ("auto", "cuda") else request
     free, _ = torch.cuda.mem_get_info(torch.device(target))
     if free < min_free_gib * 2**30:
         if request == "auto":

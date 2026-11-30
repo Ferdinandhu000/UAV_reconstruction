@@ -283,7 +283,7 @@ def train_sparse_patch_on_logs(cfg, pool, groups, logs_path, out_dir, epochs=Non
     )
     dev_str = str(pool.device)
     use_amp = bool(tcfg["amp"]) and dev_str.startswith("cuda")
-    amp_dtype = autocast_dtype(pool.device) if use_amp else torch.float16
+    amp_dtype = autocast_dtype(pool.device)
     scaler_enabled = use_amp and amp_dtype == torch.float16
     if hasattr(torch.amp, "GradScaler"):
         scaler = torch.amp.GradScaler("cuda", enabled=scaler_enabled)

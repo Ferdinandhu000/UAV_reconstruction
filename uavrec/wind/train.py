@@ -198,7 +198,7 @@ def train(cfg, mode, out_dir, device="cuda", log=print, resume=None):
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=tcfg["lr"], total_steps=steps,
                                                 final_div_factor=1000.0)
     use_amp = bool(tcfg["amp"]) and device.startswith("cuda")
-    amp_dtype = autocast_dtype(device) if use_amp else torch.float16
+    amp_dtype = autocast_dtype(device)
     scaler_enabled = use_amp and amp_dtype == torch.float16
     if hasattr(torch.amp, "GradScaler"):
         scaler = torch.amp.GradScaler("cuda", enabled=scaler_enabled)
