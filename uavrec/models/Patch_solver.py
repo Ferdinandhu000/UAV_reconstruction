@@ -63,10 +63,15 @@ class Physics_Attention_Irregular_Mesh(nn.Module):
             .permute(0, 2, 1, 3).contiguous()  # B H N C
         x_mid = self.in_project_x(x).reshape(B, N, self.heads, self.dim_head) \
             .permute(0, 2, 1, 3).contiguous()  # B H N C
-        slice_weights = self.softmax(self.in_project_slice(x_mid) / self.temperature)  # B H N G
-        slice_norm = slice_weights.sum(2)  # B H G
-        slice_token = torch.einsum("bhnc,bhng->bhgc", fx_mid, slice_weights)
-        slice_token = slice_token / ((slice_norm + 1e-5)[:, :, :, None].repeat(1, 1, 1, self.dim_head))
+        slice_logits = self.in_project_slice(x_mid)
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            temp = self.temperature.float().clamp_min(1e-3)
+            slice_weights_f32 = self.softmax(slice_logits.float() / temp)  # B H N G
+            slice_norm = slice_weights_f32.sum(2)  # B H G
+            slice_token = torch.einsum("bhnc,bhng->bhgc", fx_mid.float(), slice_weights_f32)
+            slice_token = slice_token / (slice_norm + 1e-5)[:, :, :, None]
+        slice_weights = slice_weights_f32.to(fx_mid.dtype)
+        slice_token = slice_token.to(fx_mid.dtype)
 
         ### (2) Attention among slice tokens
         q_slice_token = self.to_q(slice_token)
@@ -610,10 +615,15 @@ class Physics_Attention_Irregular_Mesh_With_Mask(nn.Module):
         B, N, C = x.shape
         fx_mid = self.in_project_fx(x).reshape(B, N, self.heads, self.dim_head).permute(0, 2, 1, 3)  # B H N C
         x_mid = self.in_project_x(x).reshape(B, N, self.heads, self.dim_head).permute(0, 2, 1, 3)  # B H N C
-        slice_weights = self.softmax(self.in_project_slice(x_mid) / self.temperature)  # B H N G
-        slice_norm = slice_weights.sum(2)  # B H G
-        slice_token = torch.einsum("bhnc,bhng->bhgc", fx_mid, slice_weights)
-        slice_token = slice_token / (slice_norm[:, :, :, None] + 1e-5)
+        slice_logits = self.in_project_slice(x_mid)
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            temp = self.temperature.float().clamp_min(1e-3)
+            slice_weights_f32 = self.softmax(slice_logits.float() / temp)  # B H N G
+            slice_norm = slice_weights_f32.sum(2)  # B H G
+            slice_token = torch.einsum("bhnc,bhng->bhgc", fx_mid.float(), slice_weights_f32)
+            slice_token = slice_token / (slice_norm + 1e-5)[:, :, :, None]
+        slice_weights = slice_weights_f32.to(fx_mid.dtype)
+        slice_token = slice_token.to(fx_mid.dtype)
 
         out_slice_tokens = []
         for b in range(B):
