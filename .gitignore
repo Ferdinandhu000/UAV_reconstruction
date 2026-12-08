@@ -48,6 +48,7 @@ scripts/scratch_*.py
 config/combined_3terrains_rtx4060.json
 
 # IDE, Agent state, and scratch directories
+/.agents/
 .claude/
 .codex/
 .cursor/
