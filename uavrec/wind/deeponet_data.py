@@ -147,18 +147,30 @@ class OnTheFlyGeometryCache:
 
         ctx_n = len(self.context_geom) if self.context_geom is not None else 0
         step = max(1, self.cap - ctx_n)
+        # Deterministically shuffle before chunking so contiguous mesh-index slices
+        # do not cluster into a single oversized voxel patch in Patch_solver.
+        if len(indices) > step:
+            seed = int(self.cfg["train"].get("seed", 0))
+            perm = np.random.default_rng(seed).permutation(len(indices))
+            work_indices = indices[perm]
+        else:
+            perm = None
+            work_indices = indices
         bg_parts, hid_parts = [], []
-        for start in range(0, len(indices), step):
-            sub = indices[start:start + step]
+        for start in range(0, len(work_indices), step):
+            sub = work_indices[start:start + step]
             sub_geom = np.asarray(self.geometry[sub, :7], dtype=np.float32)
             batch_np = np.vstack([sub_geom, self.context_geom]) if ctx_n else sub_geom
             bg_b, hid_b = self._encode_batch(batch_np)
             bg_parts.append(bg_b[:len(sub)])
             hid_parts.append(hid_b[:len(sub)])
-        return (
-            bg_parts[0] if len(bg_parts) == 1 else torch.cat(bg_parts, dim=0),
-            hid_parts[0] if len(hid_parts) == 1 else torch.cat(hid_parts, dim=0),
-        )
+        bg_out = bg_parts[0] if len(bg_parts) == 1 else torch.cat(bg_parts, dim=0)
+        hid_out = hid_parts[0] if len(hid_parts) == 1 else torch.cat(hid_parts, dim=0)
+        if perm is not None:
+            inv = torch.as_tensor(np.argsort(perm), dtype=torch.long, device=bg_out.device)
+            bg_out = bg_out.index_select(0, inv)
+            hid_out = hid_out.index_select(0, inv)
+        return bg_out, hid_out
 
 
 class SupportCache:

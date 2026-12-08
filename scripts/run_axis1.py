@@ -201,10 +201,12 @@ def stage_operators(cfg, pool, ids, out_dir, operators, resume=False):
 
 def _eval_node_pool(size, cfg, case_index):
     eval_cap = int(cfg["train"].get("eval_points", 0))
-    if not eval_cap or eval_cap >= size:
-        return np.arange(size, dtype=np.int64)
     rng = np.random.default_rng(np.random.SeedSequence([cfg["train"]["seed"], 715, case_index]))
-    return np.sort(rng.choice(size, eval_cap, replace=False))
+    if not eval_cap or eval_cap >= size:
+        # Deterministic shuffle avoids spatial clustering in contiguous mesh chunks,
+        # which otherwise causes huge voxel patches and O(n^2) local-attention OOM.
+        return rng.permutation(size).astype(np.int64)
+    return rng.choice(size, eval_cap, replace=False).astype(np.int64)
 
 
 def _finalize_metric_row(op_name, split, case_id, count, n_pts, sse_vec, true_ss, elapsed, scale):
