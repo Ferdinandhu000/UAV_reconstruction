@@ -231,7 +231,7 @@ def _finalize_metric_row(op_name, split, case_id, count, n_pts, sse_vec, true_ss
 
 
 @torch.no_grad()
-def stage_evaluate(cfg, pool, ids, out_dir, device, operators, include_patch_sparse=True):
+def stage_evaluate(cfg, pool, ids, out_dir, device, operators, include_patch_sparse=True, resume=False):
     logs_dir = out_dir / "histories"
     eval_ids = {sp: ids[sp] for sp in ("validation", "test_direction", "test_terrain") if ids.get(sp)}
     cap = int(cfg["train"]["inference_points"])
@@ -293,10 +293,19 @@ def stage_evaluate(cfg, pool, ids, out_dir, device, operators, include_patch_spa
         f"\n=== Stage evaluate: {total_eval_cases} held-out cases, eval_points={cfg['train'].get('eval_points', 0)} (0=ALL nodes) ===",
         flush=True,
     )
+    eval_cache_dir = out_dir / "operators" / "eval_cache"
+    eval_cache_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     done_cases = 0
     for split, case_ids in eval_ids.items():
         for case_index, case_id in enumerate(case_ids):
+            case_cache = eval_cache_dir / f"{split}__{case_id}.json"
+            if resume and case_cache.is_file():
+                rows.extend(read_json(case_cache))
+                done_cases += 1
+                print(f"  [{done_cases}/{total_eval_cases}] {split}/{case_id} loaded from cache", flush=True)
+                continue
+            case_rows = []
             t_case = time.perf_counter()
             features = pool.features(case_id)
             truth = pool.cases[case_id].y(mmap_mode="r")
@@ -401,7 +410,7 @@ def stage_evaluate(cfg, pool, ids, out_dir, device, operators, include_patch_spa
             for op in all_ops:
                 for count in counts:
                     a_rec = acc[(op, count)]
-                    rows.append(_finalize_metric_row(
+                    case_rows.append(_finalize_metric_row(
                         op, split, case_id, count, a_rec["n_pts"], a_rec["sse"], a_rec["true_ss"], a_rec["seconds"], features.scale
                     ))
 
@@ -418,7 +427,7 @@ def stage_evaluate(cfg, pool, ids, out_dir, device, operators, include_patch_spa
                 for count in counts:
                     if count == 0:
                         a_bg = acc[("background_only", 0)]
-                        rows.append(_finalize_metric_row(
+                        case_rows.append(_finalize_metric_row(
                             "patch_sparse", split, case_id, 0, a_bg["n_pts"], a_bg["sse"], a_bg["true_ss"], 0.0, features.scale
                         ))
                         continue
@@ -459,10 +468,12 @@ def stage_evaluate(cfg, pool, ids, out_dir, device, operators, include_patch_spa
                         tss_ps += float(np.sum(true_np * true_np))
                         n_ps += len(eval_sub)
 
-                    rows.append(_finalize_metric_row(
+                    case_rows.append(_finalize_metric_row(
                         "patch_sparse", split, case_id, count, n_ps, sse_ps, tss_ps, ps_seconds, features.scale
                     ))
 
+            write_json(case_cache, case_rows)
+            rows.extend(case_rows)
             pool.cases[case_id].release()
             done_cases += 1
             print(f"  [{done_cases}/{total_eval_cases}] {split}/{case_id} evaluated in {time.perf_counter() - t_case:.1f}s", flush=True)
@@ -637,7 +648,7 @@ def main():
         return 0
 
     if a.stage in ("all", "evaluate"):
-        stage_evaluate(cfg, pool, ids, out_dir, device, a.operators, include_patch_sparse=not a.no_patch_sparse)
+        stage_evaluate(cfg, pool, ids, out_dir, device, a.operators, include_patch_sparse=not a.no_patch_sparse, resume=a.resume)
 
     return 0
 
